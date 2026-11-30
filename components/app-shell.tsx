@@ -9,7 +9,8 @@ type Theme = 'light'|'dark';
 export type AuthUser = {id:number;name:string;email:string;role:string};
 type AppContextType = {lang:Lang; setLang:(v:Lang)=>void; theme:Theme; setTheme:(v:Theme)=>void; t:(en:string,ar:string)=>string; authUser:AuthUser|null};
 const AppContext = createContext<AppContextType | null>(null);
-export function useApp(){const v=useContext(AppContext);if(!v)throw new Error('AppContext missing');return v;}
+const fallbackAppContext:AppContextType={lang:'en',setLang:()=>{},theme:'light',setTheme:()=>{},t:(en)=>en,authUser:null};
+export function useApp(){return useContext(AppContext) ?? fallbackAppContext;}
 const nav = [
  {group:'WORKSPACE',ar:'مساحة العمل',items:[['Overview','نظرة عامة','/',LayoutDashboard],['Clients','العملاء','/clients',Users],['Projects','المشاريع','/projects',FolderKanban],['AI Workspace','مساحة الذكاء الاصطناعي','/ai',Bot],['Content Studio','استوديو المحتوى','/content',FileImage],['Campaigns','الحملات','/campaigns',Zap],['Leads & CRM','العملاء المحتملون','/leads',Users],['Real Estate','التسويق العقاري','/real-estate',Building2],['Websites','المواقع والمتاجر','/websites',Globe2]]},
  {group:'MANAGEMENT',ar:'الإدارة',items:[['Team','الفريق','/team',Users],['Reports','التقارير','/reports',ChartNoAxesCombined],['Finance','المالية','/finance',CreditCard]]},
