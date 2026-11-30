@@ -1,0 +1,68 @@
+/* OTTO demo pages — isolated styles; existing application files remain untouched. */
+.otto-demo-page{direction:rtl;color:#292735;font-family:inherit;padding:26px 28px 40px;min-height:100%;background:transparent}
+.otto-demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px}
+.otto-demo-eyebrow{color:#8d8796;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.otto-demo-head h1{font-size:27px;line-height:1.35;font-weight:750;margin:0;color:#292735}
+.otto-demo-head p{font-size:12px;color:#8b8796;margin:6px 0 0}
+.otto-demo-button{border:0;border-radius:9px;background:#6657d9;color:#fff;padding:10px 16px;font:inherit;font-size:12px;white-space:nowrap;cursor:default}
+.otto-demo-button.secondary{width:100%;background:#f0edff;color:#6657d9;margin-top:16px}
+.otto-demo-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.otto-demo-metric{background:#fffefa;border:1px solid #eeebf2;border-radius:13px;padding:13px 16px;min-height:88px;display:flex;flex-direction:column;gap:5px}
+.otto-demo-metric span{color:#8e8998;font-size:11px}
+.otto-demo-metric strong{font-size:21px;font-weight:750;color:#292735;white-space:nowrap}
+.otto-demo-metric small{font-size:10px;color:#9691a0}
+.otto-demo-panel{background:#fffefa;border:1px solid #eeebf2;border-radius:15px;padding:18px;margin-top:14px;min-width:0}
+.otto-demo-panel-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.otto-demo-panel h2{font-size:14px;font-weight:700;margin:0;color:#292735}
+.otto-demo-panel-head p{font-size:10px;color:#9691a0;margin:5px 0 0}
+.otto-demo-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.otto-demo-search{display:flex;align-items:center;gap:8px;border:1px solid #ebe8f0;background:#f8f7fa;border-radius:9px;padding:8px 11px;min-width:220px;max-width:360px;flex:1;color:#9691a0}
+.otto-demo-search input{border:0;outline:0;background:transparent;width:100%;font:inherit;font-size:11px;color:#292735}
+.otto-demo-status{display:inline-flex;align-items:center;white-space:nowrap;border-radius:7px;padding:5px 9px;background:#f3f1f5;color:#777282;font-size:10px}
+.otto-demo-status.good{background:#edf8f1;color:#36835b}.otto-demo-status.warn{background:#fff5e9;color:#a56b27}.otto-demo-status.purple{background:#f0edff;color:#6657d9}
+.otto-demo-table-wrap{width:100%;overflow-x:auto}
+.otto-demo-table{width:100%;border-collapse:collapse;font-size:11px;text-align:right;min-width:620px}
+.otto-demo-table th{color:#938e9d;font-weight:600;padding:12px 10px;border-bottom:1px solid #eeebf2;white-space:nowrap}
+.otto-demo-table td{padding:13px 10px;border-bottom:1px solid #f0edf3;color:#514d5b;vertical-align:middle}
+.otto-demo-table tr:last-child td{border-bottom:0}
+.otto-demo-table b{color:#292735;font-weight:650}
+.otto-demo-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.otto-demo-progress{margin:15px 0}
+.otto-demo-progress>div,.otto-demo-funnel>div{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#777282;margin-bottom:7px}
+.otto-demo-progress b,.otto-demo-funnel b{color:#514d5b}
+.otto-demo-progress i,.otto-demo-funnel i{height:7px;background:#f0edf3;border-radius:20px;display:block;overflow:hidden}
+.otto-demo-progress em,.otto-demo-funnel em{height:100%;display:block;background:#7667df;border-radius:20px}
+.otto-demo-activity{padding:12px 0;border-bottom:1px solid #f0edf3;display:flex;flex-direction:column;gap:5px}
+.otto-demo-activity:last-child{border-bottom:0}
+.otto-demo-activity b{font-size:11px;color:#514d5b}
+.otto-demo-activity small{font-size:10px;color:#9691a0}
+.otto-demo-activity .otto-demo-status{align-self:flex-start}
+.otto-demo-count-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #f0edf3;font-size:11px;color:#777282}
+.otto-demo-count-row:last-child{border-bottom:0}
+.otto-demo-count-row b{color:#514d5b}
+.otto-demo-funnel{margin:14px 0}
+.otto-demo-filter{display:flex;align-items:center;gap:9px;margin:-8px 0 15px;font-size:11px;color:#9691a0}
+.otto-demo-chart{height:150px;display:flex;align-items:flex-end;gap:8px;padding:12px 4px 0;border-bottom:1px solid #eeebf2}
+.otto-demo-chart i{display:block;flex:1;max-width:34px;background:linear-gradient(180deg,#8e82ed,#6657d9);border-radius:5px 5px 0 0;opacity:.88}
+.otto-demo-chart-labels{display:flex;justify-content:space-between;font-size:9px;color:#9691a0;margin-top:9px}
+.otto-demo-finance-total{display:flex;flex-direction:column;gap:5px;margin:8px 0 18px}
+.otto-demo-finance-total strong{font-size:25px;color:#292735}
+.otto-demo-finance-total span,.otto-demo-muted{font-size:10px;color:#9691a0}
+.otto-demo-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.otto-demo-plan{background:#fffefa;border:1px solid #eeebf2;border-radius:14px;padding:20px;min-width:0}
+.otto-demo-plan.featured{border-color:#b9afff;box-shadow:0 8px 24px rgba(102,87,217,.08)}
+.otto-demo-plan-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.otto-demo-plan-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#f0edff;color:#6657d9}
+.otto-demo-plan h2{font-size:17px;margin:16px 0 5px}
+.otto-demo-plan p{font-size:10px;color:#8b8796;min-height:28px;margin:0}
+.otto-demo-price{font-size:23px;font-weight:750;margin:16px 0;color:#292735}
+.otto-demo-price small{font-size:10px;font-weight:400;color:#9691a0;margin-right:4px}
+.otto-demo-plan-detail{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0edf3;font-size:11px;color:#777282}
+.otto-demo-plan-detail b{color:#514d5b}
+.otto-demo-subscription-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.otto-demo-subscription-summary>div{display:flex;flex-direction:column;gap:7px;background:#fffefa;border:1px solid #eeebf2;border-radius:11px;padding:13px}
+.otto-demo-subscription-summary span{font-size:10px;color:#9691a0}
+.otto-demo-subscription-summary strong{font-size:20px;color:#292735}
+.otto-demo-note{font-size:10px;color:#9691a0;margin:14px 0 0}
+@media(max-width:900px){.otto-demo-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.otto-demo-plan-grid{grid-template-columns:1fr}.otto-demo-subscription-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.otto-demo-page{padding:18px 14px 28px}.otto-demo-head{flex-direction:column}.otto-demo-head h1{font-size:22px}.otto-demo-two{grid-template-columns:1fr}.otto-demo-toolbar{align-items:stretch;flex-direction:column}.otto-demo-search{max-width:none}.otto-demo-metric strong{font-size:18px}}
