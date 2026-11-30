@@ -1,6 +1,9 @@
 <?php
 
-$frontendOrigins = array_filter(array_map('trim', explode(',', (string) env('CORS_ALLOWED_ORIGINS', env('FRONTEND_URL', 'http://localhost:3000')))));
+$frontendOrigins = array_filter(array_map('trim', explode(',', (string) env('CORS_ALLOWED_ORIGINS', 'https://sfaalghfys-ship-it.github.io'))));
+$frontendOrigins = array_values(array_unique(array_merge($frontendOrigins, [
+    'https://sfaalghfys-ship-it.github.io',
+])));
 
 return [
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
