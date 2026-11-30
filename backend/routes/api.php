@@ -16,7 +16,7 @@ use App\Http\Controllers\Api\WorkspaceRecordController;
 use App\Http\Middleware\EnsureWorkspaceContext;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', fn () => response()->json(['status'=>'ok','service'=>'otto-api','version'=>'1.2.0']));
+Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'otto-api', 'version' => '1.2.0']));
 
 Route::prefix('saas')->group(function () {
     Route::get('/plans', [SaasController::class, 'plans']);
