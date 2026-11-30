@@ -2,7 +2,7 @@ name: Deploy OTTO demo to GitHub Pages
 
 on:
   push:
-    branches: [railway-deploy-fix]
+    branches: [otto-deploy]
   workflow_dispatch:
 
 permissions:
