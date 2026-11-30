@@ -271,3 +271,19 @@
  .employee-filters{gap:6px}
  .employee-filters button{font-size:10px;padding:7px 9px}
 }
+
+
+/* Employee view has no sidebar: do not apply the manager two-column shell grid */
+.app-root:has(> .employee-workspace),
+.app-root[dir=rtl]:has(> .employee-workspace){
+  display:block!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:100%;
+  min-height:100vh;
+}
+.app-root:has(> .employee-workspace) > .employee-workspace{
+  display:block;
+  width:100%;
+  max-width:none;
+  min-width:0;
+}
