@@ -63,3 +63,21 @@
  .demo-user{display:none}
  .demo-sidebar .demo-nav-item{gap:6px;padding:8px 7px}
 }
+
+
+/* Final layout correction: use an explicit RTL grid so the workspace fills the viewport */
+.demo-root{display:grid!important;grid-template-columns:254px minmax(0,1fr);direction:rtl;width:100%;max-width:100%;min-height:100vh}
+.demo-sidebar{grid-column:1;grid-row:1;width:auto!important;min-width:0;flex:none!important}
+.demo-main{grid-column:2;grid-row:1;width:auto!important;min-width:0;max-width:100%;flex:none!important}
+.demo-content{width:100%;max-width:none;margin:0;padding:clamp(22px,3vw,42px)}
+.demo-topbar{width:100%;min-width:0}
+@media(max-width:1100px){
+ .demo-root{grid-template-columns:220px minmax(0,1fr)}
+ .demo-content{padding:24px 20px}
+}
+@media(max-width:760px){
+ .demo-root{display:block!important}
+ .demo-sidebar{width:100%!important;min-height:0;height:auto}
+ .demo-main{width:100%!important;max-width:100%}
+ .demo-content{width:100%;padding:20px 14px}
+}
