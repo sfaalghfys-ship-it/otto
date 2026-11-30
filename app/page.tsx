@@ -1,2 +1,5 @@
-import { Dashboard } from '@/components/dashboard';
-export default function Home() { return <Dashboard />; }
+import { DemoWorkspace } from "@/components/demo-workspace";
+
+export default function Home() {
+  return <DemoWorkspace />;
+}
