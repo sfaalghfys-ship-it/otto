@@ -1,6 +1,10 @@
-import { DemoWorkspace } from "@/components/demo-workspace";
-import "./demo/demo.css";
+import { AppShell } from "@/components/app-shell";
+import { Dashboard } from "@/components/dashboard";
 
 export default function Home() {
-  return <DemoWorkspace />;
+  return (
+    <AppShell>
+      <Dashboard initialPath="/" />
+    </AppShell>
+  );
 }
