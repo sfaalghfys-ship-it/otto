@@ -19,10 +19,14 @@ class DatabaseSeeder extends Seeder
             ['slug'=>'otto-studio'],
             ['name'=>env('OTTO_DEFAULT_WORKSPACE','Otto Studio'),'timezone'=>'Asia/Riyadh','currency'=>env('OTTO_CURRENCY','SAR'),'settings'=>['locale'=>'ar','theme'=>'mixed']]
         );
+        $adminPassword = (string) env('OTTO_SEED_ADMIN_PASSWORD', '');
+        if ($adminPassword === '') {
+            throw new \\RuntimeException('Set OTTO_SEED_ADMIN_PASSWORD before running the database seeder.');
+        }
         $email=env('OTTO_SEED_ADMIN_EMAIL','admin@otto.local');
         $user=User::updateOrCreate(['email'=>$email],[
             'name'=>env('OTTO_SEED_ADMIN_NAME','OTTO Owner'),
-            'password'=>Hash::make(env('OTTO_SEED_ADMIN_PASSWORD','ChangeMe123!')),
+            'password'=>Hash::make($adminPassword),
             'role'=>'owner','current_workspace_id'=>$workspace->id,'is_active'=>true,
         ]);
         $workspace->users()->syncWithoutDetaching([$user->id=>['role'=>'owner','client_id'=>null]]);
