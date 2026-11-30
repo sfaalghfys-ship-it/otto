@@ -1,4 +1,4 @@
-const configuredApiBase = process.env.NEXT_PUBLIC_OTTO_API_URL || 'https://christopher-parent-consult-location.trycloudflare.com/api';
+const configuredApiBase = process.env.NEXT_PUBLIC_OTTO_API_URL || 'https://otto-production-bf73d5fe.up.railway.app/api';
 export const OTTO_API_BASE = configuredApiBase.replace(/\/$/, '');
 import type { Client } from './data';
 type ApiClientData = Record<string, unknown> & {
