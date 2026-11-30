@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { DemoWorkspace } from "@/components/demo-workspace";
 
 export default function Home() {
-  redirect("/demo/");
+  return <DemoWorkspace />;
 }
