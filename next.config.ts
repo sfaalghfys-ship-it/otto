@@ -1,6 +1,1 @@
-const nextConfig = {
-  reactStrictMode: true,
-  output: 'standalone',
-};
-
-export default nextConfig;
+const nextConfig = {\n  reactStrictMode: true,\n  output: 'export',\n  trailingSlash: true,\n  basePath: '/otto',\n  images: { unoptimized: true },\n};\n\nexport default nextConfig;\n
