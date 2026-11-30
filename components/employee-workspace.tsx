@@ -46,7 +46,7 @@ export function EmployeeWorkspace({ user, lang, onLanguageChange, onLogout }: { 
       const result = await ottoApi<{ data: EmployeeTask[] }>('/my/tasks');
       setTasks(result.data || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : (ar ? 'تعذر تحميل مهامك.' : 'Could not load your tasks.'));
+      setError(err instanceof TypeError ? (ar ? 'تعذر الاتصال بخادم OTTO. تحققي من اتصال الإنترنت وإعدادات اتصال الواجهة بالخادم، ثم أعيدي المحاولة.' : 'Could not reach the OTTO server. Check the connection and try again.') : err instanceof Error ? err.message : (ar ? 'تعذر تحميل مهامك.' : 'Could not load your tasks.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -81,7 +81,7 @@ export function EmployeeWorkspace({ user, lang, onLanguageChange, onLogout }: { 
       });
       setTasks(current => current.map(item => item.id === task.id ? { ...item, ...result.data } : item));
     } catch (err) {
-      setError(err instanceof Error ? err.message : (ar ? 'تعذر تحديث حالة المهمة.' : 'Could not update task status.'));
+      setError(err instanceof TypeError ? (ar ? 'انقطع الاتصال بالخادم أثناء تحديث المهمة. أعيدي المحاولة.' : 'Connection lost while updating the task. Please retry.') : err instanceof Error ? err.message : (ar ? 'تعذر تحديث حالة المهمة.' : 'Could not update task status.'));
     } finally {
       setSavingId('');
     }
