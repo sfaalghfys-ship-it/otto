@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
         );
         $adminPassword = (string) env('OTTO_SEED_ADMIN_PASSWORD', '');
         if ($adminPassword === '') {
-            throw new \\RuntimeException('Set OTTO_SEED_ADMIN_PASSWORD before running the database seeder.');
+            throw new \RuntimeException('Set OTTO_SEED_ADMIN_PASSWORD before running the database seeder.');
         }
         $email=env('OTTO_SEED_ADMIN_EMAIL','admin@otto.local');
         $user=User::updateOrCreate(['email'=>$email],[
