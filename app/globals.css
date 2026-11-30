@@ -203,3 +203,37 @@
  .app-root .topbar{padding-inline:14px}
  .app-root .search-trigger{width:auto;max-width:150px}
 }
+
+
+/* Final workspace shell layout fix: keep the sidebar in the grid flow */
+.app-root{display:grid;grid-template-columns:254px minmax(0,1fr);width:100%;min-height:100vh;overflow-x:clip}
+.app-root[dir=rtl]{grid-template-columns:minmax(0,1fr) 254px}
+.app-root:has(>.sidebar.collapsed){grid-template-columns:78px minmax(0,1fr)}
+.app-root[dir=rtl]:has(>.sidebar.collapsed){grid-template-columns:minmax(0,1fr) 78px}
+.app-root>.sidebar,.app-root>.sidebar.collapsed{position:sticky;top:0;inset:auto;grid-column:1;grid-row:1;width:254px;height:100vh;min-height:100vh;align-self:start}
+.app-root>.sidebar.collapsed{width:78px}
+.app-root[dir=rtl]>.sidebar,.app-root[dir=rtl]>.sidebar.collapsed{grid-column:2}
+.app-root>.main-area{grid-column:2;grid-row:1;min-width:0;width:100%;max-width:100%;margin:0!important}
+.app-root[dir=rtl]>.main-area{grid-column:1}
+.app-root .page-content{width:100%;max-width:1500px;margin-inline:auto;min-width:0}
+.app-root .topbar{width:100%;min-width:0}
+@media(max-width:1150px){
+ .app-root{grid-template-columns:224px minmax(0,1fr)}
+ .app-root[dir=rtl]{grid-template-columns:minmax(0,1fr) 224px}
+ .app-root:has(>.sidebar.collapsed){grid-template-columns:78px minmax(0,1fr)}
+ .app-root[dir=rtl]:has(>.sidebar.collapsed){grid-template-columns:minmax(0,1fr) 78px}
+ .app-root>.sidebar{width:224px}
+}
+@media(max-width:850px){
+ .app-root,.app-root[dir=rtl]{display:block}
+ .app-root>.sidebar,.app-root[dir=rtl]>.sidebar{position:fixed;top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;grid-column:auto;width:260px;height:100vh;min-height:0;transform:translateX(-105%)}
+ .app-root[dir=rtl]>.sidebar{transform:translateX(105%)}
+ .app-root>.sidebar.mobile-open,.app-root[dir=rtl]>.sidebar.mobile-open{transform:translateX(0)}
+ .app-root>.main-area,.app-root[dir=rtl]>.main-area{width:100%;margin:0!important}
+ .app-root .page-content{padding:24px 18px 36px}
+}
+@media(max-width:560px){
+ .app-root .page-content{padding:20px 13px 30px}
+ .app-root .topbar{padding-inline:14px}
+ .app-root .search-trigger{width:auto;max-width:150px}
+}
