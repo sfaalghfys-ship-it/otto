@@ -237,3 +237,37 @@
  .app-root .topbar{padding-inline:14px}
  .app-root .search-trigger{width:auto;max-width:150px}
 }
+
+
+/* Employee workspace responsive layout */
+.employee-workspace{width:100%;min-width:0;min-height:100vh;overflow-x:hidden}
+.employee-topbar{width:100%;min-width:0;flex-wrap:wrap}
+.employee-account{min-width:0;flex-wrap:wrap}
+.employee-account>span:not(.employee-avatar){min-width:0}
+.employee-main{width:100%;max-width:1180px;min-width:0}
+.employee-stats{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}
+.employee-task-panel,.employee-task-head,.employee-task-list,.employee-task-card{min-width:0;width:100%}
+.employee-task-card{grid-template-columns:38px minmax(0,1fr) 155px}
+.employee-task-content,.employee-task-meta{min-width:0;overflow-wrap:anywhere}
+.employee-task-title h3{overflow-wrap:anywhere}
+@media(max-width:1050px){
+ .employee-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .employee-topbar{align-items:flex-start;flex-direction:column;padding:13px 16px;height:auto}
+ .employee-account{width:100%;gap:8px}
+ .employee-account .btn{margin-inline-start:auto}
+ .employee-main{padding:22px 14px 40px}
+ .employee-welcome{align-items:flex-start;flex-direction:column}
+ .employee-welcome h1{font-size:23px}
+ .employee-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .employee-stat{padding:11px;grid-template-columns:30px minmax(0,1fr);column-gap:8px}
+ .employee-stat>span{width:30px;height:30px}
+ .employee-task-panel{padding:13px}
+ .employee-task-card{grid-template-columns:30px minmax(0,1fr);gap:9px}
+ .employee-task-icon{width:30px;height:30px}
+ .employee-task-status{grid-column:2;min-width:0}
+ .employee-task-status label{max-width:220px}
+ .employee-filters{gap:6px}
+ .employee-filters button{font-size:10px;padding:7px 9px}
+}
