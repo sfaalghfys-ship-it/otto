@@ -39,9 +39,9 @@ class DatabaseSeeder extends Seeder
             $demo = [
                 ['name' => 'Namaa Properties', 'industry' => 'Real Estate', 'location' => 'Qassim, Saudi Arabia', 'status' => 'Active', 'services' => ['Social Media', 'Design & Editing', 'Paid Ads', 'Real Estate Marketing'], 'description' => 'Real estate marketing client profile.'],
                 ['name' => 'Serein Medical', 'industry' => 'Healthcare', 'location' => 'Saudi Arabia', 'status' => 'Active', 'services' => ['Social Media', 'Paid Ads'], 'description' => 'Healthcare marketing client profile.'],
-                ['name' => 'Northline Group', 'industry' => 'Corporate', 'location' => 'Saudi Arabia', 'status' => 'Onboarding', 'services' => ['Websites & Stores', 'Strategy'], 'description' => 'Corporate client profile.'],
+                ['name' => 'Northline Group', 'industry' => 'Corporate', 'location' => 'Saudi Arabia', 'status' => 'Onboarding', 'services' => ['Websites & Stores', 'Strategy'], 'description' => 'Corporate marketing client profile.'],
                 ['name' => 'Misk Café', 'industry' => 'Food & Beverage', 'location' => 'Qassim, Saudi Arabia', 'status' => 'Active', 'services' => ['Social Media', 'Photo & Video'], 'description' => 'Cafe marketing client profile.'],
-                ['name' => 'Riwaq Living', 'industry' => 'Retail', 'location' => 'Saudi Arabia', 'status' => 'Paused', 'services' => ['Websites & Stores', 'Content'], 'description' => 'Retail client profile.'],
+                ['name' => 'Riwaq Living', 'industry' => 'Retail', 'location' => 'Saudi Arabia', 'status' => 'Paused', 'services' => ['Websites & Stores', 'Content'], 'description' => 'Retail marketing client profile.'],
             ];
 
             foreach ($demo as $row) {
@@ -72,6 +72,54 @@ class DatabaseSeeder extends Seeder
             $workspace->users()->syncWithoutDetaching([$mona->id => ['role' => 'marketing', 'client_id' => null]]);
         } elseif ($monaPassword !== '' || $monaEmail !== '') {
             $this->command?->warn('Set both OTTO_SEED_MONA_EMAIL and OTTO_SEED_MONA_PASSWORD to create Mona account.');
+        }
+
+        $employees = [
+            ['name' => 'Norah Mohammed', 'email' => env('OTTO_SEED_NORAH_EMAIL', 'norah.mohammed@otto.local'), 'password' => env('OTTO_SEED_NORAH_PASSWORD', ''), 'role' => 'marketing'],
+            ['name' => 'Faisal Saleh', 'email' => env('OTTO_SEED_FAISAL_EMAIL', 'faisal.saleh@otto.local'), 'password' => env('OTTO_SEED_FAISAL_PASSWORD', ''), 'role' => 'analyst'],
+            ['name' => 'Abdulaziz Ali', 'email' => env('OTTO_SEED_ABDULAZIZ_EMAIL', 'abdulaziz.ali@otto.local'), 'password' => env('OTTO_SEED_ABDULAZIZ_PASSWORD', ''), 'role' => 'designer'],
+            ['name' => 'Sara Naseer', 'email' => env('OTTO_SEED_SARA_EMAIL', 'sara.naseer@otto.local'), 'password' => env('OTTO_SEED_SARA_PASSWORD', ''), 'role' => 'analyst'],
+        ];
+
+        foreach ($employees as $employeeData) {
+            $email = (string) $employeeData['email'];
+            $password = (string) $employeeData['password'];
+
+            if ($password === '') {
+                $this->command?->warn("Skipping {$employeeData['name']}: set the matching OTTO_SEED_*_PASSWORD variable.");
+                continue;
+            }
+
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $this->command?->warn("Skipping {$employeeData['name']}: invalid email configured.");
+                continue;
+            }
+
+            $employee = User::where('email', $email)->first();
+
+            if ($employee && $employee->current_workspace_id && (string) $employee->current_workspace_id !== (string) $workspace->id) {
+                $this->command?->warn("Skipping {$employeeData['name']}: this email is already assigned to another workspace.");
+                continue;
+            }
+
+            if (!$employee) {
+                $employee = User::create([
+                    'name' => $employeeData['name'],
+                    'email' => $email,
+                    'password' => Hash::make($password),
+                    'role' => $employeeData['role'],
+                    'current_workspace_id' => $workspace->id,
+                    'is_active' => true,
+                ]);
+            } elseif (!$employee->current_workspace_id) {
+                $employee->forceFill(['current_workspace_id' => $workspace->id])->save();
+            }
+
+            $workspace->users()->syncWithoutDetaching([
+                $employee->id => ['role' => $employeeData['role'], 'client_id' => null],
+            ]);
+
+            $this->command?->info("Ensured team member: {$employeeData['name']} ({$employeeData['role']}).");
         }
     }
 }
