@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Clock3, AlertTriangle, ListTodo, LogOut, RefreshCw, CalendarDays, FolderKanban } from 'lucide-react';
+import { CheckCircle2, Clock3, AlertTriangle, ListTodo, LogOut, RefreshCw, CalendarDays, FolderKanban, Upload, Send } from 'lucide-react';
 import { ottoApi } from '@/lib/otto-api';
 import type { AuthUser } from './app-shell';
 
@@ -14,6 +14,10 @@ type EmployeeTask = {
   priority: string;
   due_date?: string | null;
   completed_at?: string | null;
+  submission_note?: string | null;
+  submission_name?: string | null;
+  reviewer_note?: string | null;
+  submitted_at?: string | null;
   project?: { id: string; title: string } | null;
   client?: { id: string; name: string } | null;
 };
@@ -33,6 +37,9 @@ export function EmployeeWorkspace({ user, lang, onLanguageChange, onLogout }: { 
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<FilterKey>('all');
   const [savingId, setSavingId] = useState('');
+  const [submissionTask, setSubmissionTask] = useState<EmployeeTask | null>(null);
+  const [submissionNote, setSubmissionNote] = useState('');
+  const [submissionFile, setSubmissionFile] = useState<File | null>(null);
   const roleLabel: Record<string, string> = {
     marketing: ar ? 'مسوّق' : 'Marketing',
     designer: ar ? 'مصمم' : 'Designer',
@@ -87,6 +94,22 @@ export function EmployeeWorkspace({ user, lang, onLanguageChange, onLogout }: { 
     }
   };
 
+  const submitWork = async () => {
+    if (!submissionTask || (!submissionFile && !submissionNote.trim())) return;
+    const form = new FormData();
+    if (submissionFile) form.append('file', submissionFile);
+    form.append('submission_note', submissionNote);
+    setSavingId(submissionTask.id);
+    setError('');
+    try {
+      const result = await ottoApi<{ data: EmployeeTask }>(`/projects/${submissionTask.project_id}/tasks/${submissionTask.id}/submit`, { method: 'POST', body: form });
+      setTasks(current => current.map(item => item.id === submissionTask.id ? { ...item, ...result.data } : item));
+      setSubmissionTask(null); setSubmissionNote(''); setSubmissionFile(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : (ar ? 'تعذر إرسال العمل للمراجعة.' : 'Could not submit work for review.'));
+    } finally { setSavingId(''); }
+  };
+
   const filters: { key: FilterKey; label: string; count: number }[] = [
     { key: 'all', label: ar ? 'كل المهام' : 'All tasks', count: counts.all },
     { key: 'new', label: ar ? 'جديدة' : 'New', count: counts.new },
@@ -118,17 +141,18 @@ export function EmployeeWorkspace({ user, lang, onLanguageChange, onLogout }: { 
         {error && <div className="employee-error" role="alert">{error}</div>}
         {loading ? <div className="employee-empty">{ar ? 'جارٍ تحميل المهام...' : 'Loading your tasks…'}</div> : visibleTasks.length ? <div className="employee-task-list">{visibleTasks.map(task => {
           const overdue = isOverdue(task);
-          const statusValue = isCompleted(task.status) ? 'Completed' : isProgress(task.status) ? 'In progress' : 'Planning';
+          const statusValue = task.status === 'Review' ? 'Review' : isCompleted(task.status) ? 'Completed' : isProgress(task.status) ? 'In progress' : 'Planning';
           return <article className="employee-task-card" key={task.id}>
             <div className="employee-task-icon"><FolderKanban size={18}/></div>
             <div className="employee-task-content"><div className="employee-task-title"><h3>{task.title}</h3>{isUrgent(task) && !isCompleted(task.status) && <span className={`employee-priority ${overdue ? 'overdue' : ''}`}>{overdue ? (ar ? 'متأخرة' : 'Overdue') : (ar ? 'عاجلة' : 'Urgent')}</span>}</div>
               <p>{task.description || (ar ? 'لا يوجد وصف إضافي للمهمة.' : 'No additional description.')}</p>
               <div className="employee-task-meta"><span>{task.project?.title || (ar ? 'مشروع' : 'Project')}</span>{task.client?.name && <span>{task.client.name}</span>}{task.due_date && <span><CalendarDays size={13}/>{new Date(`${String(task.due_date).slice(0, 10)}T00:00:00`).toLocaleDateString(ar ? 'ar-SA' : 'en-US')}</span>}<span className={`employee-priority priority-${(task.priority || 'normal').toLowerCase()}`}>{ar ? ({ low: 'منخفضة', normal: 'عادية', high: 'عالية', urgent: 'عاجلة' } as Record<string, string>)[(task.priority || 'normal').toLowerCase()] : task.priority}</span></div>
             </div>
-            <div className="employee-task-status"><label><small>{ar ? 'حالة المهمة' : 'Task status'}</small><select value={statusValue} disabled={savingId === task.id} onChange={event => void updateStatus(task, event.target.value)}><option value="Planning">{ar ? 'جديدة' : 'New'}</option><option value="In progress">{ar ? 'قيد التنفيذ' : 'In progress'}</option><option value="Completed">{ar ? 'مكتملة' : 'Completed'}</option></select></label></div>
+            <div className="employee-task-status"><label><small>{ar ? 'حالة المهمة' : 'Task status'}</small><select value={statusValue} disabled={savingId === task.id} onChange={event => void updateStatus(task, event.target.value)}><option value="Planning">{ar ? 'جديدة' : 'New'}</option><option value="In progress">{ar ? 'قيد التنفيذ' : 'In progress'}</option><option value="Review" disabled>{ar ? 'بانتظار المراجعة' : 'Pending review'}</option><option value="Completed" disabled>{ar ? 'مكتملة بعد الاعتماد' : 'Completed after approval'}</option></select></label>{task.status === 'Review' ? <div className="employee-submission-state">{ar ? 'تم إرسال العمل وينتظر اعتماد المدير' : 'Submitted and waiting for manager approval'}{task.submission_name && <small>{task.submission_name}</small>}</div> : task.status !== 'Completed' ? <button className="btn btn-primary" onClick={() => { setSubmissionTask(task); setSubmissionNote(''); setSubmissionFile(null); }} disabled={savingId === task.id}><Upload size={14}/>{ar ? 'تسليم العمل' : 'Submit work'}</button> : <div className="employee-submission-state">{ar ? 'تم اعتماد العمل' : 'Work approved'}</div>}{task.reviewer_note && <small className="employee-review-note">{ar ? 'ملاحظة المدير: ' : 'Manager note: '}{task.reviewer_note}</small>}</div>
           </article>;
         })}</div> : <div className="employee-empty"><span><ListTodo size={25}/></span><b>{ar ? (filter === 'all' ? 'ما عندك مهام مسندة حتى الآن' : 'لا توجد مهام في هذا التصنيف') : (filter === 'all' ? 'No tasks assigned yet' : 'No tasks in this category')}</b><p>{ar ? 'عندما يسند لك المدير مهمة، ستظهر هنا تلقائيًا.' : 'Tasks assigned by your manager will appear here automatically.'}</p></div>}
       </section>
+      {submissionTask && <div className="employee-submit-overlay"><div className="employee-submit-modal"><h2>{ar ? 'تسليم العمل للمراجعة' : 'Submit work for review'}</h2><p>{submissionTask.title}</p><label>{ar ? 'ملاحظات التسليم' : 'Submission note'}<textarea value={submissionNote} onChange={event => setSubmissionNote(event.target.value)} /></label><label className="employee-file-input"><Upload size={16}/>{ar ? 'إرفاق ملف' : 'Attach file'}<input type="file" onChange={event => setSubmissionFile(event.target.files?.[0] || null)} /></label>{submissionFile && <small>{submissionFile.name}</small>}<div><button className="btn btn-secondary" onClick={() => setSubmissionTask(null)}>{ar ? 'إلغاء' : 'Cancel'}</button><button className="btn btn-primary" onClick={() => void submitWork()} disabled={savingId === submissionTask.id || (!submissionFile && !submissionNote.trim())}><Send size={14}/>{ar ? 'إرسال للمراجعة' : 'Send for review'}</button></div></div></div>}
     </main>
   </div>;
 }
