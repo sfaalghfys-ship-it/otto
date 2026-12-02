@@ -61,6 +61,9 @@ Route::middleware(['auth:sanctum', EnsureWorkspaceContext::class])->group(functi
         Route::get('/projects/{project}/tasks', [ProjectController::class, 'tasks']);
         Route::post('/projects/{project}/tasks', [ProjectController::class, 'createTask']);
         Route::patch('/projects/{project}/tasks/{task}', [ProjectController::class, 'updateTask']);
+        Route::post('/projects/{project}/tasks/{task}/submit', [ProjectController::class, 'submitTask']);
+        Route::patch('/projects/{project}/tasks/{task}/review', [ProjectController::class, 'reviewTask'])->middleware('workspace-role:owner,admin,manager');
+        Route::get('/projects/{project}/tasks/{task}/submission', [ProjectController::class, 'taskSubmissionDownload']);
         Route::delete('/projects/{project}/tasks/{task}', [ProjectController::class, 'destroyTask']);
 
         Route::get('/records/{module}', [WorkspaceRecordController::class, 'index']);

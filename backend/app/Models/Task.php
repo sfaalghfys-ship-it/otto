@@ -22,6 +22,16 @@ class Task extends Model
         'assignee_id',
         'due_date',
         'completed_at',
+        'submission_note',
+        'submission_disk',
+        'submission_path',
+        'submission_name',
+        'submission_mime',
+        'submission_size',
+        'submitted_at',
+        'reviewer_id',
+        'reviewer_note',
+        'reviewed_at',
         'created_by',
     ];
 
