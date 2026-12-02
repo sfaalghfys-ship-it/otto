@@ -165,6 +165,75 @@ class ProjectController extends ApiController
         return response()->json(['data' => $task->load('assigneeUser:id,name,email')], 201);
     }
 
+    public function submitTask(Request $request, string $project, string $task)
+    {
+        $projectRow = $this->find($request, $project);
+        $row = Task::where('workspace_id', $this->workspaceId($request))->where('project_id', $projectRow->id)->where('id', $task)->firstOrFail();
+        abort_unless((int) $row->assignee_id === (int) $request->user()->id, 403, 'هذه المهمة غير مسندة إلى حسابك.');
+        abort_if($row->status === 'Completed', 422, 'المهمة معتمدة ومكتملة بالفعل.');
+        $data = $request->validate([
+            'submission_note' => 'nullable|string|max:5000',
+            'file' => 'nullable|file|max:51200|mimes:jpg,jpeg,png,webp,gif,mp4,mov,webm,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip',
+        ]);
+        abort_unless($request->hasFile('file') || !empty($data['submission_note']), 422, 'أرفق ملفًا أو أضف ملاحظة قبل إرسال العمل للمراجعة.');
+        $disk = config('filesystems.default');
+        $file = $request->file('file');
+        $path = $file?->store('otto/'.$this->workspaceId($request).'/tasks/'.$row->id, $disk);
+        if ($file && !$path) {
+            return response()->json(['error' => 'تعذر حفظ الملف المرفق.'], 500);
+        }
+        $row->forceFill([
+            'status' => 'Review',
+            'submission_note' => $data['submission_note'] ?? null,
+            'submission_disk' => $file ? $disk : null,
+            'submission_path' => $path,
+            'submission_name' => $file?->getClientOriginalName(),
+            'submission_mime' => $file?->getMimeType(),
+            'submission_size' => $file?->getSize(),
+            'submitted_at' => now(),
+            'reviewer_id' => null,
+            'reviewer_note' => null,
+            'reviewed_at' => null,
+        ])->save();
+        $this->audit($request, 'task.submitted_for_review', 'task', $row->id);
+        return response()->json(['data' => $row->fresh()->load('assigneeUser:id,name,email')]);
+    }
+
+    public function reviewTask(Request $request, string $project, string $task)
+    {
+        $this->requireManager($request);
+        $projectRow = $this->find($request, $project);
+        $row = Task::where('workspace_id', $this->workspaceId($request))->where('project_id', $projectRow->id)->where('id', $task)->firstOrFail();
+        abort_unless($row->status === 'Review', 422, 'المهمة ليست بانتظار المراجعة.');
+        $data = $request->validate([
+            'decision' => 'required|in:approved,changes_requested,rejected',
+            'reviewer_note' => 'nullable|string|max:5000',
+        ]);
+        if ($data['decision'] === 'changes_requested') {
+            abort_if(empty($data['reviewer_note']), 422, 'يرجى كتابة الملاحظات المطلوبة قبل إعادة المهمة للموظف.');
+        }
+        $row->forceFill([
+            'status' => $data['decision'] === 'approved' ? 'Completed' : 'In progress',
+            'completed_at' => $data['decision'] === 'approved' ? now() : null,
+            'reviewer_id' => $request->user()->id,
+            'reviewer_note' => $data['reviewer_note'] ?? null,
+            'reviewed_at' => now(),
+        ])->save();
+        $this->audit($request, 'task.reviewed', 'task', $row->id, ['decision' => $data['decision']]);
+        return response()->json(['data' => $row->fresh()->load('assigneeUser:id,name,email')]);
+    }
+
+    public function taskSubmissionDownload(Request $request, string $project, string $task)
+    {
+        $projectRow = $this->find($request, $project);
+        $row = Task::where('workspace_id', $this->workspaceId($request))->where('project_id', $projectRow->id)->where('id', $task)->firstOrFail();
+        abort_unless($this->isManager($request) || (int) $row->assignee_id === (int) $request->user()->id, 403);
+        abort_unless($row->submission_disk && $row->submission_path, 404);
+        $storage = \Illuminate\Support\Facades\Storage::disk($row->submission_disk);
+        abort_unless($storage->exists($row->submission_path), 404);
+        return $storage->download($row->submission_path, $row->submission_name ?: basename($row->submission_path), ['Content-Type' => $row->submission_mime ?: 'application/octet-stream']);
+    }
+
     public function updateTask(Request $request, string $project, string $task)
     {
         $projectRow = $this->find($request, $project);
