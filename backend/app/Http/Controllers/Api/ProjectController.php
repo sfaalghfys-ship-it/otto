@@ -264,11 +264,14 @@ class ProjectController extends ApiController
         } else {
             abort_unless((int) $row->assignee_id === (int) $request->user()->id, 403, 'هذه المهمة غير مسندة إلى حسابك.');
             $data = $request->validate([
-                'status' => 'required|in:Planning,In progress,Completed',
+                'status' => 'required|in:Planning,In progress',
             ]);
+            abort_if($row->status === 'Review', 422, 'تم تسليم المهمة وهي بانتظار مراجعة المدير.');
+            abort_if($row->status === 'Completed', 422, 'المهمة مكتملة ومعتمدة بالفعل.');
         }
 
-        if (isset($data['status'])) {
+        if ($this->isManager($request) && isset($data['status'])) {
+            abort_if($data['status'] === 'Completed' && $row->status !== 'Review', 422, 'لا يمكن إكمال المهمة إلا بعد اعتماد التسليم.');
             $data['completed_at'] = $data['status'] === 'Completed' ? ($row->completed_at ?? now()) : null;
         }
         $row->update($data);
